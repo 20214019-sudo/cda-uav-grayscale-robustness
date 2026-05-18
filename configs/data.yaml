@@ -1,0 +1,7 @@
+path: /home/jhjeong/vision2/dataset
+train: train/images
+val: test/images
+
+nc: 1
+names:
+  0: camouflaged_object
