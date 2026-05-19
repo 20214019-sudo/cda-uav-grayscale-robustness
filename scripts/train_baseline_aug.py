@@ -1,31 +1,77 @@
+import argparse
+from pathlib import Path
+
 from ultralytics import YOLO
 
-models = {
-    'v5n':  '/home/jhjeong/vision/yolov5nu.pt',
-    'v8n':  '/home/jhjeong/vision/yolov8n.pt',
-    'v10n': '/home/jhjeong/vision/yolov10n.pt',
-    'v11n': '/home/jhjeong/vision/yolo11n.pt',
+
+DEFAULT_MODELS = {
+    "v5n": "yolov5nu.pt",
+    "v8n": "yolov8n.pt",
+    "v10n": "yolov10n.pt",
+    "v11n": "yolo11n.pt",
 }
 
-for name, weights in models.items():
-    model = YOLO(weights)
-    model.train(
-        data='/home/jhjeong/vision2/dataset/data.yaml',
-        epochs=100,
-        imgsz=640,
-        batch=16,
-        name=f'V{name.upper()}_Train-RGB_Aug_Test-RGB',
-        project='/home/jhjeong/vision2/runs/detect',
-        seed=42,
-        fliplr=0.5,
-        degrees=15,
-        perspective=0.001,
-        scale=0.5,
-        translate=0.1,
-        hsv_h=0.015,
-        hsv_s=0.7,
-        hsv_v=0.4,
-        mosaic=1.0,
-        close_mosaic=10,
-        mixup=0.0,
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Train baseline YOLO models with the standard RGB augmentation pipeline."
     )
+    parser.add_argument("--data", required=True, help="Path to dataset YAML file.")
+    parser.add_argument(
+        "--project",
+        default="runs/detect",
+        help="Output project directory for Ultralytics runs.",
+    )
+    parser.add_argument(
+        "--weights-dir",
+        default=".",
+        help="Directory containing pretrained YOLO weights, or current directory if names are directly resolvable.",
+    )
+    parser.add_argument(
+        "--models",
+        nargs="+",
+        default=list(DEFAULT_MODELS.keys()),
+        choices=list(DEFAULT_MODELS.keys()),
+        help="Model variants to train.",
+    )
+    parser.add_argument("--epochs", type=int, default=100)
+    parser.add_argument("--imgsz", type=int, default=640)
+    parser.add_argument("--batch", type=int, default=16)
+    parser.add_argument("--seed", type=int, default=42)
+    return parser.parse_args()
+
+
+def resolve_weights(weights_dir: Path, model_name: str) -> str:
+    return str(weights_dir / DEFAULT_MODELS[model_name])
+
+
+def main():
+    args = parse_args()
+    weights_dir = Path(args.weights_dir)
+
+    for name in args.models:
+        model = YOLO(resolve_weights(weights_dir, name))
+        model.train(
+            data=args.data,
+            epochs=args.epochs,
+            imgsz=args.imgsz,
+            batch=args.batch,
+            name=f"V{name.upper()}_Train-RGB_Aug_Test-RGB",
+            project=args.project,
+            seed=args.seed,
+            fliplr=0.5,
+            degrees=15,
+            perspective=0.001,
+            scale=0.5,
+            translate=0.1,
+            hsv_h=0.015,
+            hsv_s=0.7,
+            hsv_v=0.4,
+            mosaic=1.0,
+            close_mosaic=10,
+            mixup=0.0,
+        )
+
+
+if __name__ == "__main__":
+    main()

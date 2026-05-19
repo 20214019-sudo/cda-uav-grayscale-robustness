@@ -14,6 +14,14 @@ This repository contains the reproducibility materials associated with the manus
 
 The full image dataset is not publicly released because it contains self-collected imagery associated with ongoing research and operational considerations.
 
+## Installation
+
+```bash
+pip install -r requirements.txt
+```
+
+The experiments in the paper used Python 3.10, Ultralytics YOLO, ONNX Runtime, OpenCV, NumPy, Pillow, and PyTorch.
+
 ## Repository Structure
 
 - `scripts/`
@@ -68,6 +76,15 @@ The Raspberry Pi 5 onboard experiments were conducted under the following condit
 - latency definition: ONNX forward-pass inference time
 - preprocessing/postprocessing: excluded from reported latency
 
+## Reproducibility Notes
+
+- All public scripts use relative paths or command-line arguments instead of machine-specific absolute paths.
+- The default CDA probabilities in the public code match the paper setting:
+  - `p_gray = 0.10`
+  - `p_deut = 0.20`
+- The grayscale seed-evaluation script defaults to five runs:
+  - `seeds = [0, 1, 2, 3, 4]`
+
 ## Key Onboard Results
 
 ### Instance-level onboard detection
@@ -86,3 +103,7 @@ The Raspberry Pi 5 onboard experiments were conducted under the following condit
 ## Data Availability
 
 The full dataset is not publicly available because it contains self-collected imagery associated with ongoing research and operational considerations. Selected metadata, split lists, configuration files, and evaluation scripts are provided here for transparency and partial reproducibility.
+
+## License
+
+This repository is released under the MIT License. See [LICENSE](LICENSE).
